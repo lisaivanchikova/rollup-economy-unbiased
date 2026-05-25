@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Value Migration — UNBIASED · public data only · Bobroff Capital</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Arial, sans-serif; background: #0a0a0a; color: #e8eaed; min-height: 100vh; font-size: 14px; line-height: 1.5; }
+  a { color: #4ea0ff; text-decoration: none; } a:hover { text-decoration: underline; }
+  header.app-header { padding: 14px 28px; border-bottom: 1px solid #1f1f1f; display: flex; align-items: center; justify-content: space-between; background: #0a0a0a; position: sticky; top: 0; z-index: 50; }
+  .title-block { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .title-block .title { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: -0.2px; }
+  .title-block .subtitle { font-weight: 400; color: #777; font-size: 12px; }
+  .nav { display: flex; gap: 4px; background: #161616; padding: 4px; border-radius: 8px; }
+  .nav-tab { padding: 7px 16px; cursor: pointer; color: #888; font-size: 13px; border-radius: 5px; user-select: none; font-weight: 500; }
+  .nav-tab.active { background: #1a73e8; color: #fff; }
+  .nav-tab:hover:not(.active) { color: #ccc; }
+  .view { display: none; } .view.active { display: block; }
+  .layer-bar { padding: 14px 28px; display: flex; align-items: center; gap: 16px; background: #0c0c0c; border-bottom: 1px solid #1f1f1f; flex-wrap: wrap; }
+  .layer-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: #777; font-weight: 700; }
+  .layer-toggle { display: flex; gap: 2px; background: #161616; padding: 3px; border-radius: 7px; }
+  .layer-btn { padding: 7px 14px; cursor: pointer; color: #888; font-size: 12px; border-radius: 5px; user-select: none; border: none; background: transparent; font-family: inherit; font-weight: 600; }
+  .layer-btn:hover:not(.active) { color: #ccc; }
+  .layer-btn.active { background: #fff; color: #0a0a0a; }
+  .filter-toggle { display: flex; gap: 2px; background: #161616; padding: 3px; border-radius: 7px; margin-left: 12px; }
+  .filter-toggle .filter-btn { padding: 7px 12px; cursor: pointer; color: #888; font-size: 11px; border-radius: 5px; user-select: none; border: none; background: transparent; font-family: inherit; font-weight: 600; }
+  .filter-toggle .filter-btn.active { background: #4ea0ff; color: #fff; }
+  .legend { display: flex; gap: 8px; align-items: center; margin-left: auto; font-size: 11px; color: #888; flex-wrap: wrap; }
+  .legend-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; background: #161616; border-radius: 12px; }
+  .legend-color { width: 10px; height: 10px; border-radius: 2px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); background: #0c0c0c; border-bottom: 1px solid #1f1f1f; }
+  .stat-item { padding: 12px 22px; border-right: 1px solid #1f1f1f; }
+  .stat-item:last-child { border-right: none; }
+  .stat-item .stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: #777; font-weight: 600; }
+  .stat-item .stat-value { font-size: 22px; font-weight: 700; color: #fff; margin-top: 3px; line-height: 1.1; }
+  .stat-item .stat-delta { font-size: 11px; color: #777; margin-top: 2px; }
+  .stat-item .stat-value.green { color: #34d058; }
+  .stat-item .stat-value.red { color: #f85149; }
+  .stat-item .stat-value.yellow { color: #f9c84a; }
+  .stat-item .stat-value.small { font-size: 14px; }
+  .playground-wrap { padding: 28px 24px; display: grid; grid-template-columns: 56px 1fr 88px; gap: 16px; align-items: stretch; }
+  .ai-force-bar { background: linear-gradient(180deg, #f85149 0%, #f9c84a 100%); border-radius: 10px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: white; font-weight: 700; font-size: 11px; letter-spacing: 1px; text-align: center; min-height: 100%; }
+  .ai-force-bar .label { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12px; letter-spacing: 2px; }
+  .ai-force-bar .arrow { font-size: 22px; }
+  .dollar-max-bar { background: linear-gradient(180deg, #34d058 0%, #0d652d 100%); border-radius: 10px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: white; min-height: 100%; }
+  .dollar-max-bar .icon { font-size: 28px; }
+  .dollar-max-bar .label { font-weight: 700; font-size: 13px; letter-spacing: 1px; }
+  .dollar-max-bar .desc { font-size: 10px; opacity: 0.9; text-align: center; line-height: 1.4; }
+  .playground-inner { background: #0f0f0f; border-radius: 12px; border: 1px solid #1f1f1f; padding: 22px; display: flex; flex-direction: column; gap: 24px; }
+  .playground-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #555; font-weight: 700; }
+  .layer-section .section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .layer-section .layer-num { display: inline-block; padding: 2px 8px; background: #1a73e8; color: white; border-radius: 10px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .layer-section .layer-title { font-size: 14px; font-weight: 700; color: #fff; }
+  .layer-section .layer-sub { font-size: 12px; color: #777; }
+  .sector-group { margin-bottom: 24px; }
+  .sector-group:last-child { margin-bottom: 0; }
+  .sector-group-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #1f1f1f; cursor: pointer; user-select: none; }
+  .sector-group-header:hover { background: rgba(255,255,255,0.02); }
+  .sector-group-header .sector-code { font-size: 11px; color: #555; font-family: "SF Mono", Consolas, monospace; background: #1a1a1a; padding: 2px 8px; border-radius: 4px; }
+  .sector-group-header .sector-name { font-size: 13px; font-weight: 600; color: #aaa; }
+  .sector-group-header .sector-meta { font-size: 11px; color: #555; margin-left: auto; font-family: "SF Mono", Consolas, monospace; }
+  .sector-group-header .collapse-icon { font-size: 10px; color: #555; transition: transform 0.15s; }
+  .sector-group.collapsed .collapse-icon { transform: rotate(-90deg); }
+  .sector-group.collapsed .cards-grid { display: none; }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+  .sub-card { background: #161616; border-radius: 7px; padding: 10px 12px; border: 2px solid transparent; transition: transform 0.15s, box-shadow 0.15s; position: relative; overflow: hidden; }
+  .sub-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .sub-card .card-verdict { display: inline-block; padding: 2px 7px; border-radius: 9px; font-size: 8.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .sub-card .card-name { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 2px; line-height: 1.25; }
+  .sub-card .card-naics { font-size: 9.5px; color: #777; margin-bottom: 6px; font-family: "SF Mono", Consolas, monospace; }
+  .sub-card .card-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 4px; }
+  .sub-card .stat-mini { display: flex; flex-direction: column; }
+  .sub-card .stat-mini .k { font-size: 7.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #666; font-weight: 600; }
+  .sub-card .stat-mini .v { font-size: 13px; font-weight: 700; color: #fff; font-family: "SF Mono", Consolas, monospace; margin-top: 1px; }
+  .sub-card .card-cell-dots { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 6px; padding-top: 6px; border-top: 1px solid #2a2a2a; }
+  .card-cell-dots .dot { width: 8px; height: 8px; border-radius: 2px; cursor: help; }
+  .matrix-wrap { background: #131313; border-radius: 8px; padding: 4px; overflow-x: auto; max-height: 80vh; overflow-y: auto; }
+  .matrix-table { width: 100%; border-collapse: separate; border-spacing: 2px; min-width: 1300px; }
+  .matrix-table th, .matrix-table td { padding: 5px 3px; text-align: center; font-size: 10px; font-weight: 600; border-radius: 4px; }
+  .matrix-table thead th { position: sticky; top: 0; z-index: 5; background: #1a1a1a; }
+  .matrix-table th.col-header { background: #1a1a1a; color: #fff; font-size: 9.5px; font-weight: 700; line-height: 1.3; padding: 6px 4px; }
+  .matrix-table th.col-header small { display: block; font-weight: 400; opacity: 0.55; margin-top: 2px; font-size: 9px; }
+  .matrix-table th.row-label { background: #1a1a1a; color: #fff; font-weight: 600; text-align: left; padding-left: 10px; font-size: 10.5px; position: sticky; left: 0; z-index: 4; }
+  .matrix-cell { cursor: help; transition: transform 0.1s; position: relative; font-family: "SF Mono", Consolas, monospace; }
+  .matrix-cell:hover { transform: scale(1.18); z-index: 3; box-shadow: 0 0 0 2px #fff; }
+  .matrix-cell-empty { background: #161616; color: #3a3a3a; }
+  .matrix-cell .warn { position: absolute; top: 1px; right: 2px; font-size: 9px; opacity: 0.85; }
+  .tooltip { position: absolute; background: rgba(15, 15, 15, 0.98); border: 1px solid #2a2a2a; padding: 14px 18px; border-radius: 10px; pointer-events: none; opacity: 0; transition: opacity 0.12s; font-size: 13px; color: #e8eaed; min-width: 260px; max-width: 360px; box-shadow: 0 12px 40px rgba(0,0,0,0.6); z-index: 1000; }
+  .tooltip .t-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .tooltip .t-subtitle { font-size: 11px; color: #888; margin-bottom: 12px; }
+  .tooltip .t-rows { border-top: 1px solid #2a2a2a; padding-top: 10px; }
+  .tooltip .t-row { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 3px 0; align-items: center; }
+  .tooltip .t-row .k { color: #888; font-size: 11px; }
+  .tooltip .t-row .v { color: #fff; font-weight: 600; font-size: 13px; font-family: "SF Mono", Consolas, monospace; }
+  .tooltip .t-bar { display: inline-block; vertical-align: middle; margin-left: 8px; height: 4px; border-radius: 2px; }
+  .tooltip .t-score { margin-top: 12px; padding: 10px 14px; background: rgba(255,255,255,0.05); border-radius: 6px; }
+  .tooltip .t-score-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tooltip .t-score-value { font-size: 24px; font-weight: 700; font-family: "SF Mono", Consolas, monospace; margin-top: 3px; }
+  .verdict { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
+  .tooltip .t-note { margin-top: 10px; padding: 8px 10px; background: rgba(249, 200, 74, 0.12); border-left: 2px solid #f9c84a; border-radius: 3px; font-size: 11px; color: #f9c84a; }
+  #methodology-view { max-width: 1000px; margin: 0 auto; padding: 32px 28px 80px; }
+  #methodology-view h1 { font-size: 28px; color: #fff; margin-bottom: 8px; font-weight: 700; }
+  #methodology-view .intro-sub { color: #888; font-size: 13px; margin-bottom: 24px; }
+  #methodology-view h2 { font-size: 20px; color: #fff; margin: 32px 0 12px; font-weight: 700; }
+  #methodology-view h3 { font-size: 15px; color: #4ea0ff; margin: 18px 0 6px; }
+  #methodology-view p { margin: 10px 0; color: #c9ccd1; }
+  #methodology-view strong { color: #fff; }
+  #methodology-view em { color: #b8bcc4; font-style: italic; }
+  #methodology-view code { background: #0a0a0a; padding: 2px 6px; border-radius: 3px; font-family: "SF Mono", Consolas, monospace; color: #4ea0ff; font-size: 12px; }
+  .intro-card { background: #161616; border-left: 4px solid #4ea0ff; padding: 18px 22px; border-radius: 4px; margin: 20px 0; color: #c9ccd1; }
+  .formula-box { background: linear-gradient(135deg, #1a73e8 0%, #4ea0ff 100%); padding: 22px; border-radius: 10px; text-align: center; font-family: "SF Mono", Consolas, monospace; font-size: 26px; margin: 20px 0; color: white; font-weight: 600; letter-spacing: 1px; box-shadow: 0 8px 30px rgba(26, 115, 232, 0.3); }
+  .formula-box .small { font-size: 13px; opacity: 0.9; display: block; margin-top: 8px; font-family: inherit; font-weight: 400; }
+  .block-card { background: #131313; border-left: 4px solid #1a73e8; padding: 20px 24px; border-radius: 6px; margin: 14px 0; }
+  .block-card.v { border-left-color: #34d058; }
+  .block-card.c { border-left-color: #4ea0ff; }
+  .block-card.a { border-left-color: #f9c84a; }
+  .block-card.b { border-left-color: #b768f0; }
+  .block-card h3 { margin: 0 0 10px; display: flex; align-items: center; gap: 10px; font-size: 16px; }
+  .block-card h3 .letter { display: inline-block; width: 30px; height: 30px; color: #0a0a0a; border-radius: 50%; text-align: center; line-height: 30px; font-weight: 700; font-family: "SF Mono", Consolas, monospace; font-size: 14px; }
+  .block-card.v h3 { color: #34d058; } .block-card.v h3 .letter { background: #34d058; }
+  .block-card.c h3 { color: #4ea0ff; } .block-card.c h3 .letter { background: #4ea0ff; }
+  .block-card.a h3 { color: #f9c84a; } .block-card.a h3 .letter { background: #f9c84a; }
+  .block-card.b h3 { color: #b768f0; } .block-card.b h3 .letter { background: #b768f0; }
+  .block-row { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 6px 0; align-items: start; }
+  .block-row .label { font-weight: 600; color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; padding-top: 3px; }
+  .block-row .value { color: #c9ccd1; font-size: 13px; }
+  .block-formula { background: #0a0a0a; padding: 6px 12px; border-radius: 4px; font-family: "SF Mono", Consolas, monospace; font-size: 13px; display: inline-block; color: #4ea0ff; border: 1px solid #2a2a2a; }
+  .why-note { background: rgba(249, 200, 74, 0.08); border-left: 3px solid #f9c84a; padding: 10px 14px; border-radius: 4px; margin-top: 12px; font-size: 12.5px; color: #d4b97e; }
+  .why-note strong { color: #f9c84a; }
+  .apqc-table { width: 100%; border-collapse: collapse; margin: 14px 0; background: #131313; border-radius: 6px; overflow: hidden; }
+  .apqc-table th, .apqc-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #1f1f1f; font-size: 12px; }
+  .apqc-table th { background: #1a1a1a; color: #fff; font-weight: 600; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .apqc-table td:first-child { font-family: "SF Mono", Consolas, monospace; color: #4ea0ff; width: 80px; }
+  .apqc-table td:nth-child(2) { font-weight: 600; color: #fff; width: 200px; }
+  .apqc-attribution { background: rgba(78, 160, 255, 0.10); border: 1px solid #1a73e8; padding: 14px 18px; border-radius: 6px; margin: 16px 0; font-size: 12.5px; color: #a8c3e6; }
+  .apqc-attribution strong { color: #4ea0ff; }
+  .scale-table { width: 100%; border-collapse: collapse; margin: 14px 0; background: #131313; border-radius: 6px; overflow: hidden; }
+  .scale-table th, .scale-table td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #1f1f1f; font-size: 13px; }
+  .scale-table th { background: #1a1a1a; color: #fff; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .scale-table td:first-child { font-weight: 700; width: 140px; color: white; }
+  .worked-example { background: #131313; border-radius: 8px; padding: 20px 24px; margin: 18px 0; border: 1px solid #2a2a2a; }
+  .worked-example h4 { color: #fff; font-size: 14px; margin-bottom: 12px; }
+  .worked-example table { width: 100%; border-collapse: collapse; }
+  .worked-example td { padding: 7px 12px; border-bottom: 1px solid #1f1f1f; font-size: 13px; color: #c9ccd1; vertical-align: top; }
+  .worked-example td:first-child { font-weight: 600; color: #4ea0ff; width: 90px; font-family: "SF Mono", Consolas, monospace; }
+  .worked-example .result { margin-top: 14px; padding: 12px 16px; background: #0d652d; color: white; border-radius: 6px; font-weight: 600; font-family: "SF Mono", Consolas, monospace; font-size: 15px; }
+  .excluded-list { background: #131313; border-radius: 8px; padding: 4px 20px; }
+  .excluded-list .row { padding: 12px 0; border-bottom: 1px solid #1f1f1f; display: grid; grid-template-columns: 240px 1fr; gap: 18px; }
+  .excluded-list .row:last-child { border-bottom: none; }
+  .excluded-list .row .what { font-weight: 600; color: #fff; font-size: 13px; }
+  .excluded-list .row .why { color: #c9ccd1; font-size: 13px; }
+  ol.workflow-steps { margin: 12px 0 12px 24px; } ol.workflow-steps li { margin: 8px 0; color: #c9ccd1; font-size: 13px; } ol.workflow-steps li strong { color: #fff; }
+  .context-free-banner { background: rgba(78, 160, 255, 0.10); border: 1px solid #1a73e8; border-radius: 8px; padding: 14px 18px; margin: 14px 24px 0 24px; color: #a8c3e6; font-size: 12.5px; display: flex; gap: 14px; align-items: center; }
+  .context-free-banner .icon { font-size: 18px; }
+  .footer-block { margin-top: 60px; padding: 24px; text-align: center; color: #555; font-size: 11px; border-top: 1px solid #1f1f1f; }
+  @media (max-width: 900px) { .playground-wrap { grid-template-columns: 36px 1fr 60px; padding: 20px 12px; gap: 8px; } .stats { grid-template-columns: repeat(2, 1fr); } .stat-item { border-right: none; border-bottom: 1px solid #1f1f1f; } }
+</style>
+</head>
+<body>
+<div style="background:#0d3320;border-bottom:2px solid #2ea043;padding:12px 28px;color:#a8f0a8;font-size:13px;line-height:1.5">
+<strong>HONEST RE-RUN — Zero Bias.</strong>
+V/C/A/B profiles built ONLY from public data:
+<a href="https://huggingface.co/datasets/Anthropic/EconomicIndex" style="color:#7ee787">Anthropic Economic Index</a> (AI usage + autonomy per O*NET task),
+<a href="https://data.bls.gov/cew/data/files/2024/csv/2024_annual_singlefile.zip" style="color:#7ee787">BLS QCEW 2024</a> (employment + wages + establishments),
+<a href="https://www2.census.gov/programs-surveys/cbp/datasets/2022/cbp22us.zip" style="color:#7ee787">Census CBP 2022</a> (firm counts),
+<a href="https://www.onetcenter.org/database.html" style="color:#7ee787">O*NET 28.0</a> (SOC↔task mapping).
+<strong>NO inputs from our operator interviews, P&L sheets, or curated overrides.</strong>
+Compare against <a href="https://lisaivanchikova.github.io/rollup-economy/" style="color:#7ee787">biased baseline</a> to see what shifts.
+</div>
+
+
+<header class="app-header">
+  <div class="title-block">
+    <div class="title">AI Value Migration — Full US Economy</div>
+    <div class="subtitle">NAICS 4-digit × APQC PCF Level 1 · context-free · v3.0</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-tab active" data-tab="map">🗺️ Map</div>
+    <div class="nav-tab" data-tab="methodology">📐 Methodology</div>
+  </nav>
+</header>
+
+<div class="context-free-banner">
+  <span class="icon">ℹ️</span>
+  <span><strong>Full economy coverage.</strong> Formula <code>S = V × C × A × B</code> applied to <strong>all 20 NAICS 2-digit sectors</strong> at 4-digit level (~312 industry groups) × <strong>13 APQC PCF Level 1 process categories</strong> = ~4,000 cells. <strong>No internal Bobroff context.</strong> Workflow taxonomy from APQC PCF v7.4 Cross-Industry — see Methodology tab for full reference. Companion to <a href="https://lisaivanchikova.github.io/rollup-methodology/">curated 16-vertical map</a>.</span>
+</div>
+
+<div id="map-view" class="view active">
+  <div class="layer-bar">
+    <span class="layer-label">Color by</span>
+    <div class="layer-toggle">
+      <button class="layer-btn active" data-layer="S">S — Score</button>
+      <button class="layer-btn" data-layer="V">V — Value</button>
+      <button class="layer-btn" data-layer="C">C — Capture</button>
+      <button class="layer-btn" data-layer="A">A — Speed</button>
+      <button class="layer-btn" data-layer="B">B — Buyability</button>
+    </div>
+    <span class="layer-label" style="margin-left: 14px;">Filter</span>
+    <div class="filter-toggle">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="green">Green only</button>
+      <button class="filter-btn" data-filter="top50">Top 50</button>
+    </div>
+    <div class="legend">
+      <span class="legend-pill"><span class="legend-color" style="background:#0d652d"></span>Hell-Yes</span>
+      <span class="legend-pill"><span class="legend-color" style="background:#34d058"></span>Strong</span>
+      <span class="legend-pill"><span class="legend-color" style="background:#f9c84a"></span>Conditional</span>
+      <span class="legend-pill"><span class="legend-color" style="background:#f85149"></span>Pass</span>
+      <span class="legend-pill"><span class="legend-color" style="background:#3a3a3a"></span>KILL</span>
+    </div>
+  </div>
+
+  <div class="stats" id="stats-bar"></div>
+
+  <div class="playground-wrap">
+    <div class="ai-force-bar"><div class="arrow">⤳</div><div class="label">AI FORCE →</div><div class="arrow">⤳</div></div>
+    <div class="playground-inner">
+      <div class="playground-title">USA Economy Playground · 20 sectors · 312 NAICS 4-digit × 13 APQC categories</div>
+      <div class="layer-section">
+        <div class="section-header">
+          <span class="layer-num">Layer 1</span>
+          <span class="layer-title">Sub-sectors (NAICS 4-digit) grouped by 2-digit sector</span>
+          <span class="layer-sub">click sector header to collapse · sorted by Σ S</span>
+        </div>
+        <div id="cards-container"></div>
+      </div>
+      <div class="layer-section">
+        <div class="section-header">
+          <span class="layer-num">Layer 2</span>
+          <span class="layer-title">APQC PCF Level 1 process categories</span>
+          <span class="layer-sub">13 universal business process categories · hover for V/C/A/B detail</span>
+        </div>
+        <div class="matrix-wrap">
+          <table class="matrix-table" id="matrix-table"></table>
+        </div>
+      </div>
+    </div>
+    <div class="dollar-max-bar"><div class="icon">💰</div><div class="label">$ MAX</div><div class="desc">Σ green<br>cells →<br>total<br>opportunity</div></div>
+  </div>
+</div>
+
+<div id="methodology-view" class="view">
+  <h1>Methodology — AI Value Migration v3.0</h1>
+  <div class="intro-sub">Full US economy · NAICS 4-digit × APQC PCF Level 1 · context-free · 2026-05-23</div>
+
+  <div class="intro-card">
+    <strong>In one paragraph.</strong> We don't pick "good industries" — we pick <em>cells (NAICS sub-sector × APQC business process category)</em> where (1) AI dislodged measurable value from an incumbent, (2) we can pocket it instead of an upstream gatekeeper, (3) the market adopts AI within our investment horizon, and (4) we can actually buy a way in. The product of those four conditions = cell score. <strong>Vertical-level verdict</strong> = aggregate of cell scores: a sub-sector is "Hell-Yes" if ≥2 cells score in Hell-Yes range. Sum of all green cells = the fund's total addressable opportunity.
+  </div>
+
+  <h2>The formula</h2>
+  <div class="formula-box">
+    S<sub>cell</sub> = V × C × A × B
+    <span class="small">Cell score = Value Created × Capture Share × Adoption Speed × Buyability</span>
+  </div>
+
+  <h2>Two layers</h2>
+  <p><strong>Layer 1 — Sub-sector cards (NAICS 4-digit)</strong> answer the executive question: <em>"Should we invest in this vertical?"</em> Each card aggregates all 13 APQC process cells in that sub-sector. Thresholds are derived from geometric mean of V×C×A×B (see "Why these thresholds" section below) — <strong>Hell-Yes</strong> if ≥2 cells score ≥2,400 or ≥1 cell ≥2,400 + Σ S ≥ 10,000; <strong>Strong</strong> if max cell ≥ 2,400 or Σ S ≥ 6,500; <strong>Conditional</strong> if Σ S ≥ 2,400; <strong>Pass / KILL</strong> below.</p>
+  <p><strong>Layer 2 — APQC process category matrix</strong> answers the operational question: <em>"After we acquire an operator, which business processes do we automate?"</em> A vertical can be "Hell-Yes" overall but have one specific process category that's red (e.g. Property Mgmt "12. External Relationships" is always red — that's by design; the playbook deploys on Financial Resources, Customer Service, Market & Sell). The matrix shows where AI plays well vs. where it doesn't.</p>
+
+  <h2>Why multiplication, not summation</h2>
+  <p>
+    Summation would let a strong V compensate for a weak C. That's the <strong>mortgage processors trap</strong>: V is huge (banks automate claims, save hundreds of millions per year), but <strong>C ≈ 0</strong> — five banks own the borrower relationship, every saved dollar flows upstream to them. Sum would falsely greenlight this. Multiplication punishes any weak component: 9 × 9 × 9 × 0.5 = 364 (Pass), not 27 (which a sum would give).
+  </p>
+
+  <h2>The four multipliers</h2>
+
+  <div class="block-card v">
+    <h3><span class="letter">V</span>Value Created — what AI dislodged</h3>
+    <div class="block-row"><div class="label">What</div><div class="value">$/year that AI displaces from incumbent in this cell (NAICS × APQC category) nationally. Normalized to 0–10 scale.</div></div>
+    <div class="block-row"><div class="label">Formula</div><div class="value"><span class="block-formula">V = V_base × workflow_modifier × applicability</span></div></div>
+    <div class="block-row"><div class="label">V_base</div><div class="value"><strong>Sub-sector labor intensity × AI replaceability</strong>. Each NAICS 4-digit gets a 0–10 base score from BLS QCEW labor share and Anthropic Economic Index task replaceability.</div></div>
+    <div class="block-row"><div class="label">Workflow mod</div><div class="value"><strong>Per-APQC-category modifier</strong>. 1.0 for Financial Resources (highest AI replaceability — Karpathy 9–10/10 for accountants). 0.25 for External Relationships (relationship work). 0.95 for Customer Service (chatbots eat tier-1).</div></div>
+    <div class="block-row"><div class="label">Applicability</div><div class="value">Some categories don't apply to all sectors. "4. Deliver Physical Products" doesn't apply to pure services (54x, 53x, 81x, 92x). "2. R&D" doesn't apply to commodity (21, 42, 44, 45) or government.</div></div>
+    <div class="block-row"><div class="label">Sources</div><div class="value" style="font-size: 12px; color: #888;"><strong>BLS QCEW</strong> · <strong>Anthropic Economic Index Mar-26</strong> · <strong>Karpathy.ai/jobs</strong> · <strong>APQC PCF v7.4</strong> for category taxonomy</div></div>
+    <div class="why-note"><strong>Why V exists:</strong> if AI didn't dislodge value (V near 0), the cell is unattractive. BPO × "6. Customer Service" has V=10 (AI removes 90% of agents) — but C zeroes it because value flows to direct-to-enterprise AI vendors, not BPO operators.</div>
+  </div>
+
+  <div class="block-card c">
+    <h3><span class="letter">C</span>Capture Share — what we pocket</h3>
+    <div class="block-row"><div class="label">What</div><div class="value">% of V we keep (not upstream gatekeeper, generic-AI vendor, or regulator). 0–10 scale = 0.0–1.0 × 10.</div></div>
+    <div class="block-row"><div class="label">Formula</div><div class="value"><span class="block-formula">C = 10 × π_dist × π_moat</span></div></div>
+    <div class="block-row"><div class="label">π_dist</div><div class="value"><strong>Distribution Control</strong> ∈ [0, 1]. 0 = upstream gatekeeper owns customer (banks in mortgage; OEMs in parts; ANGI/Thumbtack aggregators in handyman). 1 = operator owns customer directly (broker in insurance, agency in HomeCare, property manager in PM).</div></div>
+    <div class="block-row"><div class="label">π_moat</div><div class="value"><strong>Moat strength</strong> ∈ [0, 1]. License + proprietary data + physical presence + multi-sided network. 0 = generic AI does it for 12 months without us. 1 = regulated license + 20yr client history + physical service.</div></div>
+    <div class="block-row"><div class="label">Sources</div><div class="value" style="font-size: 12px; color: #888;"><strong>Operator interviews</strong> · <strong>NAIC licensing databases</strong> · <strong>Vendor failure-mode case studies</strong> · <strong>Bessemer/Sequoia moat research</strong></div></div>
+    <div class="why-note"><strong>Why C is multiplicative inside itself:</strong> distribution and moat are both necessary. Strong distribution + no moat → generic AI bypasses us within a year. Strong moat + weak distribution → value flows to whoever owns customer. Multiplication closes both holes.</div>
+  </div>
+
+  <div class="block-card a">
+    <h3><span class="letter">A</span>Adoption Speed — how fast market accepts</h3>
+    <div class="block-row"><div class="label">What</div><div class="value">Speed of AI adoption in this category × sub-sector, in years until 50% market adoption. Faster = more $/year extracted before commoditization equalizes margins.</div></div>
+    <div class="block-row"><div class="label">Formula</div><div class="value"><span class="block-formula">A = 10 / t_50</span></div></div>
+    <div class="block-row"><div class="label">Calibration</div><div class="value">t_50 = 1 yr → A = 10 (doc parsing in claims, already happening). t_50 = 2 yr → A = 5 (most back-office). t_50 = 5 yr → A = 2 (RN scheduling in HomeCare: cultural + regulatory drag). t_50 = 10 yr → A = 1 (surgery, litigation, strategic decisions).</div></div>
+    <div class="block-row"><div class="label">Sources</div><div class="value" style="font-size: 12px; color: #888;"><strong>Anthropic Economic Index</strong> (current adoption % as leading indicator) · <strong>Historical analogues</strong> (cloud 2008→2018; ERP 1995→2005; mobile 2007→2014) · <strong>McKinsey AI Adoption Survey</strong></div></div>
+    <div class="why-note"><strong>Why A:</strong> Nicolas's "$/time" formulation. Total fund $ = ($/year) × (years in window). If adoption is slow, the window opens too late for fund horizon. Even a high-V cell with slow A can't deliver returns within IC tolerance.</div>
+  </div>
+
+  <div class="block-card b">
+    <h3><span class="letter">B</span>Buyability — can we enter</h3>
+    <div class="block-row"><div class="label">What</div><div class="value">Whether Bobroff can actually acquire operators: enough targets, willing owners, sane multiples, no PE platforms blocking. <strong>Replaces "fragmentation as gate"</strong>.</div></div>
+    <div class="block-row"><div class="label">Formula</div><div class="value"><span class="block-formula">B = 10 × (TD × OW × PD) / (1 + CFD)</span></div></div>
+    <div class="block-row"><div class="label">TD</div><div class="value"><strong>Target Density</strong>: log(N operators in our $1–10M EBITDA band). Not "thousands", but "how many in our band".</div></div>
+    <div class="block-row"><div class="label">OW</div><div class="value"><strong>Owner Willingness</strong>: silver tsunami × succession gap × economic distress. 60+ owner without succession + distressed = high.</div></div>
+    <div class="block-row"><div class="label">PD</div><div class="value"><strong>Price Discipline</strong>: (Public comp − Asking) / Public comp. Positive = we buy below comp.</div></div>
+    <div class="block-row"><div class="label">CFD</div><div class="value"><strong>Competition For Deals</strong>: log(1 + active PE platforms).</div></div>
+    <div class="block-row"><div class="label">B = 0</div><div class="value">For Government (sector 92), Postal Service (4911), Central Bank (5211), Management of Companies (5511), Religious Orgs (8131), Private Households (8141). These auto-KILL — not acquirable.</div></div>
+    <div class="why-note"><strong>The Agrosignal test:</strong> Russian agri-software had <em>one</em> company on the market. TD low. But OW=1 (owner wanted to sell), PD=1 (entered cheap), CFD=0 (nobody else hunting). Product → B high. We bought. Old S16 "fragmentation ≥ thousands" would have blocked. New formula passes correctly.</div>
+  </div>
+
+  <h2>Workflow taxonomy — APQC PCF Level 1</h2>
+
+  <div class="apqc-attribution">
+    <strong>Source:</strong> APQC Process Classification Framework (PCF) v7.4 Cross-Industry, January 2022. Published by APQC (American Productivity & Quality Center) — industry-standard process taxonomy used by McKinsey, BCG, Deloitte for benchmarking, ERP implementation, and M&A integration. Cross-Industry framework is free for non-commercial use. Reference: <a href="https://www.apqc.org/process-frameworks" target="_blank">apqc.org/process-frameworks</a><br><br>
+    APQC PCF has <strong>5 hierarchical levels</strong>: 13 categories → ~70 process groups → ~250 processes → ~1,500 activities → tasks. We use <strong>Level 1 (13 categories)</strong> for the cross-economy screen. For deep-dives on Hell-Yes verticals, we'll adopt APQC industry-specific PCFs (Banking, Insurance, Healthcare, Pharma, Retail, Telecom, Education, Electric Utilities).
+  </div>
+
+  <table class="apqc-table">
+    <thead><tr><th>APQC #</th><th>Category</th><th>What it covers · AI exposure (Karpathy/Anthropic Index)</th></tr></thead>
+    <tbody>
+      <tr><td>1.0</td><td>Develop Vision and Strategy</td><td>Strategic planning, M&A planning, portfolio decisions, business model design. <em>Low AI exposure</em> — judgment-heavy work, AI augments not replaces.</td></tr>
+      <tr><td>2.0</td><td>Develop and Manage Products and Services</td><td>R&D, product design, lifecycle management, content creation. <em>Variable</em> — code/text creative high; pharma R&D lower.</td></tr>
+      <tr><td>3.0</td><td>Market and Sell Products and Services</td><td>Marketing, lead gen, sales execution, partner management. <em>High AI exposure</em> — content gen, ad creative, lead scoring, SDR automation.</td></tr>
+      <tr><td>4.0</td><td>Deliver Physical Products</td><td>Procurement, manufacturing, logistics, fulfillment. <em>Limited</em> — robotics/warehouse automation possible but slow.</td></tr>
+      <tr><td>5.0</td><td>Deliver Services</td><td>Service delivery, scheduling, operations execution. <em>Variable</em> — knowledge services high; physical services low.</td></tr>
+      <tr><td>6.0</td><td>Manage Customer Service</td><td>Inbound support, complaint handling, customer success. <em>Highest AI exposure</em> — chatbots, tier-1 ticket auto-resolution.</td></tr>
+      <tr><td>7.0</td><td>Develop and Manage Human Capital</td><td>Recruiting, payroll, training, performance management. <em>High</em> — resume screening, sourcing, payroll automation.</td></tr>
+      <tr><td>8.0</td><td>Manage Information Technology</td><td>IT infrastructure, security, software development, help desk. <em>High</em> — Copilot for code, AI for IT support.</td></tr>
+      <tr><td>9.0</td><td>Manage Financial Resources</td><td>Accounting, AR, AP, payroll, treasury, tax, reporting. <em>Highest</em> — Karpathy 9/10 for accountants, Anthropic Index ≥25% adoption.</td></tr>
+      <tr><td>10.0</td><td>Acquire, Construct, and Manage Assets</td><td>Real estate, equipment, maintenance, capital projects. <em>Moderate</em> — predictive maintenance, asset analytics.</td></tr>
+      <tr><td>11.0</td><td>Manage Enterprise Risk, Compliance, Resiliency</td><td>Risk, regulatory, audit, EHS, business continuity. <em>Moderate-High</em> — compliance docs, risk modeling.</td></tr>
+      <tr><td>12.0</td><td>Manage External Relationships</td><td>PR, government, legal, investor relations. <em>Low</em> — relationship work, AI augments.</td></tr>
+      <tr><td>13.0</td><td>Develop and Manage Business Capabilities</td><td>Process improvement, change management, knowledge management. <em>Moderate</em> — documentation, knowledge bases automatable.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Score interpretation (cell level)</h2>
+  <table class="scale-table">
+    <thead><tr><th>Verdict</th><th>S range</th><th>Geom mean</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td style="background:#0d652d">Hell-Yes</td><td>≥ 2,400</td><td>≥ 7.0</td><td>All four blocks "good or excellent" (≥7). Build AI playbook here. Run before window closes.</td></tr>
+      <tr><td style="background:#34d058;color:#0a0a0a">Strong</td><td>625 – 2,400</td><td>5.0 – 7.0</td><td>All blocks "average or better" (≥5), or one stellar + three OK. Specific condition named at IC.</td></tr>
+      <tr><td style="background:#f9c84a;color:#0a0a0a">Conditional</td><td>100 – 625</td><td>3.0 – 5.0</td><td>All blocks "weak or better" (≥3). Works only with right sub-segment.</td></tr>
+      <tr><td style="background:#f85149">Pass</td><td>20 – 100</td><td>1.5 – 3.0</td><td>Multiple weak blocks. Not worth fund resource.</td></tr>
+      <tr><td style="background:#3a3a3a">KILL</td><td>&lt; 20</td><td>&lt; 1.5</td><td>One or more blocks near zero. V ≈ 0 (AI doesn't apply) or C ≈ 0 (value flows elsewhere) or B = 0 (not acquirable).</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Why these thresholds — geometric mean derivation</h2>
+  <div class="intro-card">
+    Earlier versions used <strong>3,000 as the Hell-Yes threshold</strong> — that was anchored on the curated 16-vertical map (Accounting × Doc parsing = 4032, Insurance = 3917, PropMgmt = 3584 — picked so these cells got Hell-Yes). <strong>That was anchoring, not first-principles derivation.</strong> This version uses thresholds derived from the geometric mean.
+  </div>
+  <p>The formula <code>S = V × C × A × B</code> with each block 0–10 has a mathematical structure that makes the geometric mean (= "average dimension score") the natural threshold rule:</p>
+  <table class="scale-table">
+    <thead><tr><th>Scenario</th><th>Per-block score</th><th>S = score⁴</th></tr></thead>
+    <tbody>
+      <tr><td>Maximum</td><td>10</td><td>10,000</td></tr>
+      <tr><td>All "excellent"</td><td>9</td><td>6,561</td></tr>
+      <tr><td>All "good"</td><td>7</td><td><strong>2,401</strong></td></tr>
+      <tr><td>All "average"</td><td>5</td><td><strong>625</strong></td></tr>
+      <tr><td>All "weak"</td><td>3</td><td><strong>81</strong></td></tr>
+      <tr><td>All "bad"</td><td>1</td><td>1</td></tr>
+    </tbody>
+  </table>
+  <p>If we define <strong>Hell-Yes = "all four blocks at least good (≥7)"</strong> — meaning no dimension is a weakness — then the threshold is <code>7⁴ = 2,401</code>. Round to <strong>2,400</strong>.</p>
+  <p>Same logic for other tiers:</p>
+  <ul style="margin-left: 24px; color: #c9ccd1;">
+    <li><strong>Strong</strong> = all blocks ≥ 5 (average or better) → <code>5⁴ = 625</code></li>
+    <li><strong>Conditional</strong> = all blocks ≥ 3 (weak but non-zero) → <code>3⁴ = 81</code> (round to 100)</li>
+    <li><strong>Pass</strong> = geom mean ≥ 1.5 → <code>1.5⁴ ≈ 5</code> (round to 20)</li>
+    <li><strong>KILL</strong> = at least one block near zero → below 20</li>
+  </ul>
+  <p><strong>Why geometric mean, not arithmetic:</strong> the formula is multiplicative. Arithmetic mean would let one strong block compensate for a near-zero block (8+8+8+0 → mean 6). Geometric mean correctly penalizes weak links (0⁴ = 0 regardless of others). This is the right math for "no link in chain is weak".</p>
+  <p><strong>Why this is better than anchoring:</strong> the threshold is now reproducible and defensible. Anyone running the formula on a new dataset gets the same answer about what "Hell-Yes" means. We don't need to recalibrate when the dataset shifts.</p>
+
+  <h3>Vertical-level verdicts (Layer 1)</h3>
+  <p>For aggregating cell scores up to vertical level:</p>
+  <ul style="margin-left: 24px; color: #c9ccd1;">
+    <li><strong>Hell-Yes vertical</strong> = ≥2 Hell-Yes cells, OR ≥1 Hell-Yes cell + Σ S ≥ 10,000</li>
+    <li><strong>Strong vertical</strong> = max cell ≥ 2,400, OR Σ S ≥ 6,500</li>
+    <li><strong>Conditional vertical</strong> = Σ S ≥ 2,400</li>
+    <li><strong>Pass vertical</strong> = Σ S ≥ 625</li>
+    <li><strong>KILL vertical</strong> = below</li>
+  </ul>
+
+  <h2>Worked example</h2>
+  <div class="worked-example">
+    <h4>Insurance Brokerage P&C (NAICS 5242) × "9. Manage Financial Resources"</h4>
+    <table>
+      <tr><td>V = 7</td><td>V_base 7 (high labor intensity, regulated docs) × workflow_modifier 1.0 (Financial Resources highest AI exposure). LR ≈ $3.6B/yr nationally (claims doc parsing κ=0.95, AR/AP automation).</td></tr>
+      <tr><td>C = 7</td><td>π_dist = 0.85 (broker owns client; carrier doesn't). π_moat = 0.85 (50-state license + accumulated book of business). C = 10 × 0.85 × 0.85 ≈ 7.</td></tr>
+      <tr><td>A = 6</td><td>t_50 ≈ 1.7 yrs: high adoption pressure (labor savings obvious), moderate friction (compliance), current adoption ~20%.</td></tr>
+      <tr><td>B = 7</td><td>tier-2 segment: 145K agencies, low PE saturation (PE prefers >$5M EBITDA), strong silver tsunami, median asking 5.5×, public comps 11×.</td></tr>
+    </table>
+    <div class="result">S = 7 × 7 × 6 × 7 = 2,058 — Strong 🟢</div>
+  </div>
+
+  <h2>What's NOT in the formula — and why</h2>
+  <div class="excluded-list">
+    <div class="row"><div class="what">Fragmentation as hard-gate</div><div class="why">Absorbed into B via TD. Agrosignal one-target case passes the formula. "Fragmentation ≥ thousands" was a 2010s private equity artifact, broken on AI-rollup actionable deals.</div></div>
+    <div class="row"><div class="what">CAGR / TAM standalone</div><div class="why">CAGR is a metric of static economies. AI changes distribution and cost structure, not market size. TAM is implicit in V_base, but not as standalone variable.</div></div>
+    <div class="row"><div class="what">"Profitable at SME level" gate</div><div class="why">Absorbed into V. If V > 0, the cell creates extractable value by definition.</div></div>
+    <div class="row"><div class="what">"Why this time is different"</div><div class="why">AI as external force (Force arrow in Layer 1) answers this directly. If V > 0, AI is rewriting the cell's rules — that <em>is</em> "why now".</div></div>
+    <div class="row"><div class="what">Founder access</div><div class="why">Not in this formula. About the deal, not the vertical class. Verified when shortlisting top-10 cells.</div></div>
+    <div class="row"><div class="what">Geography (US vs EU)</div><div class="why">Workflow is the same. Deal-level choice.</div></div>
+    <div class="row"><div class="what">Anti-pattern as separate gate</div><div class="why">Catchment-bound, asset-heavy, COGS-dominant all mathematically fail on V or B. No separate gate needed.</div></div>
+  </div>
+
+  <h2>Honest weaknesses</h2>
+  <p style="font-size: 13px; color: #c9ccd1;">
+    <strong>1. Normalize(V) is subjective.</strong> Anchor points may shift as we refine sub-sector profiles.<br><br>
+    <strong>2. t_50 is estimated.</strong> S-curve velocity has ±50% error band.<br><br>
+    <strong>3. π_moat is a composite.</strong> Four moat types compressed into one number. Future version may split.<br><br>
+    <strong>4. APQC Level 1 is coarse.</strong> We use 13 categories for cross-economy screen. For deep-dives, adopt industry-specific APQC PCF (~250 processes) or Level 2 (~70 process groups).<br><br>
+    <strong>5. Map is static, economy isn't.</strong> Recompute quarterly. AI replaceability per APQC category will shift as model capabilities advance.
+  </p>
+
+  <h2>Working cycle</h2>
+  <ol class="workflow-steps">
+    <li><strong>Quarterly</strong> — refresh grid: BLS QCEW labor share, Anthropic Economic Index by occupation, PitchBook PE-saturation snapshot.</li>
+    <li><strong>Per cell</strong> — compute V (V_base × workflow_mod × applicability), C (π_dist × π_moat), A (10/t_50), B (composite).</li>
+    <li><strong>Compute S</strong> — formula applies.</li>
+    <li><strong>Aggregate to vertical-level verdict</strong> — sum + max + Hell-Yes count.</li>
+    <li><strong>Rank verticals by Σ S</strong> — focus on Hell-Yes + Strong.</li>
+    <li><strong>Top-10 deep-dive</strong> — adopt APQC industry-specific PCF for that sector, build P&L bridge, identify named operators, founder access.</li>
+  </ol>
+
+  <div class="footer-block">
+    Bobroff Capital · AI Value Migration Methodology v3.0 · 2026-05-23 · Lisa Ivanchikova<br>
+    Workflow taxonomy: APQC PCF v7.4 Cross-Industry · Industry classification: NAICS 2022
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const subProfiles = [
+["Oilseed and Grain Farming","1111","11",0,4,0,8],
+["Vegetable and Melon Farming","1112","11",0,4,0,7],
+["Fruit and Tree Nut Farming","1113","11",0,4,0,8],
+["Greenhouse, Nursery, and Floriculture Production","1114","11",8,4,2,8],
+["Other Crop Farming","1119","11",9,4,1,8],
+["Cattle Ranching and Farming","1121","11",2,4,1,8],
+["Hog and Pig Farming","1122","11",0,4,0,6],
+["Poultry and Egg Production","1123","11",2,4,0,6],
+["Sheep and Goat Farming","1124","11",0,4,0,5],
+["Aquaculture","1125","11",7,4,0,6],
+["Other Animal Production","1129","11",2,4,0,7],
+["Timber Tract Operations","1131","11",3,4,1,5],
+["Forest Nurseries and Gathering of Forest Products","1132","11",3,4,5,5],
+["Logging","1133","11",7,4,0,7],
+["Fishing","1141","11",0,4,0,6],
+["Hunting and Trapping","1142","11",7,4,0,5],
+["Support Activities for Crop Production","1151","11",8,4,1,8],
+["Support Activities for Animal Production","1152","11",1,4,0,7],
+["Support Activities for Forestry","1153","11",9,4,1,7],
+["Oil and Gas Extraction","2111","21",2,4,1,7],
+["Coal Mining","2121","21",1,4,1,5],
+["Metal Ore Mining","2122","21",0,4,1,5],
+["Nonmetallic Mineral Mining and Quarrying","2123","21",1,4,1,7],
+["Support Activities for Mining","2131","21",1,4,1,8],
+["Electric Power Generation, Transmission and Distribution","2211","22",2,3,7,8],
+["Natural Gas Distribution","2212","22",4,3,7,7],
+["Water, Sewage and Other Systems","2213","22",2,3,3,7],
+["Residential Building Construction","2361","23",2,4,8,10],
+["Nonresidential Building Construction","2362","23",2,4,8,9],
+["Utility System Construction","2371","23",2,4,8,9],
+["Land Subdivision","2372","23",2,4,8,7],
+["Highway, Street, and Bridge Construction","2373","23",2,4,3,8],
+["Other Heavy and Civil Engineering Construction","2379","23",4,4,8,7],
+["Foundation, Structure, and Building Exterior Contractors","2381","23",1,4,7,10],
+["Building Equipment Contractors","2382","23",2,4,8,10],
+["Building Finishing Contractors","2383","23",2,4,10,10],
+["Other Specialty Trade Contractors","2389","23",2,4,8,9],
+["Animal Food Manufacturing","3111","31",3,4,9,6],
+["Grain and Oilseed Milling","3112","31",4,4,9,6],
+["Sugar and Confectionery Product Manufacturing","3113","31",5,4,8,6],
+["Fruit and Vegetable Preserving and Specialty Food Manufacturing","3114","31",3,4,9,6],
+["Dairy Product Manufacturing","3115","31",5,4,8,6],
+["Animal Slaughtering and Processing","3116","31",3,4,10,7],
+["Seafood Product Preparation and Packaging","3117","31",6,4,7,5],
+["Bakeries and Tortilla Manufacturing","3118","31",4,4,9,8],
+["Other Food Manufacturing","3119","31",3,4,9,7],
+["Beverage Manufacturing","3121","31",4,4,9,8],
+["Tobacco Manufacturing","3122","31",4,4,9,5],
+["Fiber, Yarn, and Thread Mills","3131","31",4,4,9,5],
+["Fabric Mills","3132","31",4,4,9,6],
+["Textile and Fabric Finishing and Fabric Coating Mills","3133","31",4,4,9,6],
+["Textile Furnishings Mills","3141","31",4,4,10,6],
+["Other Textile Product Mills","3149","31",4,4,10,7],
+["Apparel Knitting Mills","3151","31",5,4,10,4],
+["Cut and Sew Apparel Manufacturing","3152","31",4,4,9,7],
+["Apparel Accessories and Other Apparel Manufacturing","3159","31",4,4,9,6],
+["Leather and Hide Tanning and Finishing","3161","31",4,4,9,4],
+["Footwear Manufacturing","3162","31",4,4,9,5],
+["Other Leather and Allied Product Manufacturing","3169","31",5,4,8,5],
+["Sawmills and Wood Preservation","3211","32",5,4,0,7],
+["Veneer, Plywood, and Engineered Wood Product Manufacturing","3212","32",6,4,1,6],
+["Other Wood Product Manufacturing","3219","32",6,4,1,8],
+["Pulp, Paper, and Paperboard Mills","3221","32",7,4,6,5],
+["Converted Paper Product Manufacturing","3222","32",5,4,8,7],
+["Printing and Related Support Activities","3231","32",9,4,2,8],
+["Petroleum and Coal Products Manufacturing","3241","32",7,4,6,6],
+["Basic Chemical Manufacturing","3251","32",9,4,8,7],
+["Resin, Synthetic Rubber, and Artificial and Synthetic Fibers and Filaments Manufacturing","3252","32",7,4,6,6],
+["Pesticide, Fertilizer, and Other Agricultural Chemical Manufacturing","3253","32",7,4,6,6],
+["Pharmaceutical and Medicine Manufacturing","3254","32",4,4,7,7],
+["Paint, Coating, and Adhesive Manufacturing","3255","32",7,4,6,6],
+["Soap, Cleaning Compound, and Toilet Preparation Manufacturing","3256","32",3,4,4,7],
+["Other Chemical Product and Preparation Manufacturing","3259","32",6,4,5,7],
+["Plastics Product Manufacturing","3261","32",5,4,8,8],
+["Rubber Product Manufacturing","3262","32",5,4,8,6],
+["Clay Product and Refractory Manufacturing","3271","32",5,4,8,6],
+["Glass and Glass Product Manufacturing","3272","32",5,4,8,6],
+["Cement and Concrete Product Manufacturing","3273","32",4,4,8,7],
+["Lime and Gypsum Product Manufacturing","3274","32",5,4,8,5],
+["Other Nonmetallic Mineral Product Manufacturing","3279","32",5,4,8,7],
+["Iron and Steel Mills and Ferroalloy Manufacturing","3311","33",1,4,1,6],
+["Steel Product Manufacturing from Purchased Steel","3312","33",5,4,5,6],
+["Alumina and Aluminum Production and Processing","3313","33",2,4,0,5],
+["Nonferrous Metal (except Aluminum) Production and Processing","3314","33",2,4,1,6],
+["Foundries","3315","33",6,4,5,6],
+["Forging and Stamping","3321","33",6,4,5,6],
+["Cutlery and Handtool Manufacturing","3322","33",6,4,5,6],
+["Architectural and Structural Metals Manufacturing","3323","33",6,4,3,8],
+["Boiler, Tank, and Shipping Container Manufacturing","3324","33",1,4,9,6],
+["Hardware Manufacturing","3325","33",10,4,8,5],
+["Spring and Wire Product Manufacturing","3326","33",5,4,8,6],
+["Machine Shops; Turned Product; and Screw, Nut, and Bolt Manufacturing","3327","33",2,4,7,8],
+["Coating, Engraving, Heat Treating, and Allied Activities","3328","33",0,4,5,7],
+["Other Fabricated Metal Product Manufacturing","3329","33",0,4,1,7],
+["Agriculture, Construction, and Mining Machinery Manufacturing","3331","33",5,4,10,7],
+["Industrial Machinery Manufacturing","3332","33",4,4,9,7],
+["Commercial and Service Industry Machinery Manufacturing","3333","33",3,4,9,7],
+["Ventilation, Heating, Air-Conditioning, and Commercial Refrigeration Equipment Manufacturing","3334","33",2,4,7,7],
+["Metalworking Machinery Manufacturing","3335","33",5,4,10,7],
+["Engine, Turbine, and Power Transmission Equipment Manufacturing","3336","33",1,4,10,6],
+["Other General Purpose Machinery Manufacturing","3339","33",9,4,7,7],
+["Computer and Peripheral Equipment Manufacturing","3341","33",8,4,9,6],
+["Communications Equipment Manufacturing","3342","33",6,4,5,6],
+["Audio and Video Equipment Manufacturing","3343","33",8,4,8,6],
+["Semiconductor and Other Electronic Component Manufacturing","3344","33",3,4,5,7],
+["Navigational, Measuring, Electromedical, and Control Instruments Manufacturing","3345","33",3,4,4,8],
+["Manufacturing and Reproducing Magnetic and Optical Media","3346","33",1,4,7,6],
+["Electric Lighting Equipment Manufacturing","3351","33",6,4,5,6],
+["Household Appliance Manufacturing","3352","33",1,4,5,5],
+["Electrical Equipment Manufacturing","3353","33",1,4,4,7],
+["Other Electrical Equipment and Component Manufacturing","3359","33",1,4,4,7],
+["Motor Vehicle Manufacturing","3361","33",0,4,6,5],
+["Motor Vehicle Body and Trailer Manufacturing","3362","33",0,4,6,6],
+["Motor Vehicle Parts Manufacturing","3363","33",0,4,6,7],
+["Aerospace Product and Parts Manufacturing","3364","33",5,4,7,7],
+["Railroad Rolling Stock Manufacturing","3365","33",1,4,0,5],
+["Ship and Boat Building","3366","33",2,4,10,6],
+["Other Transportation Equipment Manufacturing","3369","33",1,4,8,6],
+["Household and Institutional Furniture and Kitchen Cabinet Manufacturing","3371","33",1,4,3,8],
+["Office Furniture (including Fixtures) Manufacturing","3372","33",10,4,1,7],
+["Other Furniture Related Product Manufacturing","3379","33",5,4,8,6],
+["Medical Equipment and Supplies Manufacturing","3391","33",1,4,4,8],
+["Other Miscellaneous Manufacturing","3399","33",6,4,5,8],
+["Motor Vehicle and Motor Vehicle Parts and Supplies Merchant Wholesalers","4231","42",0,4,6,8],
+["Furniture and Home Furnishing Merchant Wholesalers","4232","42",3,4,9,8],
+["Lumber and Other Construction Materials Merchant Wholesalers","4233","42",2,4,2,8],
+["Professional and Commercial Equipment and Supplies Merchant Wholesalers","4234","42",1,4,7,9],
+["Metal and Mineral (except Petroleum) Merchant Wholesalers","4235","42",0,4,3,8],
+["Household Appliances and Electrical and Electronic Goods Merchant Wholesalers","4236","42",3,4,6,9],
+["Hardware, and Plumbing and Heating Equipment and Supplies Merchant Wholesalers","4237","42",0,4,5,8],
+["Machinery, Equipment, and Supplies Merchant Wholesalers","4238","42",3,4,6,9],
+["Miscellaneous Durable Goods Merchant Wholesalers","4239","42",3,4,6,9],
+["Paper and Paper Product Merchant Wholesalers","4241","42",5,4,8,7],
+["Drugs and Druggists' Sundries Merchant Wholesalers","4242","42",3,4,6,8],
+["Apparel, Piece Goods, and Notions Merchant Wholesalers","4243","42",3,4,6,8],
+["Grocery and Related Product Merchant Wholesalers","4244","42",5,4,8,9],
+["Farm Product Raw Material Merchant Wholesalers","4245","42",2,4,4,7],
+["Chemical and Allied Products Merchant Wholesalers","4246","42",5,4,8,8],
+["Petroleum and Petroleum Products Merchant Wholesalers","4247","42",3,4,6,7],
+["Beer, Wine, and Distilled Alcoholic Beverage Merchant Wholesalers","4248","42",3,4,6,7],
+["Miscellaneous Nondurable Goods Merchant Wholesalers","4249","42",3,4,6,9],
+["Wholesale Trade Agents and Brokers","4251","42",6,4,2,10],
+["Automobile Dealers","4411","44",1,3,9,9],
+["Other Motor Vehicle Dealers","4412","44",0,3,6,8],
+["Automotive Parts, Accessories, and Tire Retailers","4413","44",3,3,3,9],
+["Building Material and Supplies Dealers","4441","44",2,3,4,9],
+["Lawn and Garden Equipment and Supplies Retailers","4442","44",2,3,7,8],
+["Grocery and Convenience Retailers","4451","44",2,3,7,9],
+["Specialty Food Retailers","4452","44",3,3,9,8],
+["Beer, Wine, and Liquor Retailers","4453","44",2,3,7,9],
+["Furniture and Home Furnishings Retailers","4491","44",2,3,9,9],
+["Electronics and Appliance Retailers","4492","44",1,3,7,9],
+["Department Stores","4551","45",8,3,5,8],
+["Warehouse Clubs, Supercenters, and Other General Merchandise Retailers","4552","45",9,3,5,9],
+["Health and Personal Care Retailers","4561","45",7,3,4,10],
+["Gasoline Stations","4571","45",8,3,5,10],
+["Fuel Dealers","4572","45",1,3,9,7],
+["Clothing and Clothing Accessories Retailers","4581","45",8,3,5,9],
+["Shoe Retailers","4582","45",8,3,5,8],
+["Jewelry, Luggage, and Leather Goods Retailers","4583","45",8,3,5,8],
+["Sporting Goods, Hobby, and Musical Instrument Retailers","4591","45",8,3,5,9],
+["Book Retailers and News Dealers","4592","45",7,3,5,7],
+["Florists","4593","45",8,3,5,8],
+["Office Supplies, Stationery, and Gift Retailers","4594","45",10,3,1,8],
+["Used Merchandise Retailers","4595","45",1,3,9,8],
+["Other Miscellaneous Retailers","4599","45",8,3,5,9],
+["Scheduled Air Transportation","4811","48",5,4,1,6],
+["Nonscheduled Air Transportation","4812","48",5,4,1,7],
+["Rail Transportation","4821","48",0,4,1,4],
+["Deep Sea, Coastal, and Great Lakes Water Transportation","4831","48",5,4,1,6],
+["Inland Water Transportation","4832","48",5,4,1,5],
+["General Freight Trucking","4841","48",9,4,4,10],
+["Specialized Freight Trucking","4842","48",3,4,4,9],
+["Urban Transit Systems","4851","48",2,4,3,5],
+["Interurban and Rural Bus Transportation","4852","48",5,4,1,5],
+["Taxi and Limousine Service","4853","48",1,4,4,7],
+["School and Employee Bus Transportation","4854","48",3,4,3,7],
+["Charter Bus Industry","4855","48",5,4,1,6],
+["Other Transit and Ground Passenger Transportation","4859","48",3,4,1,7],
+["Pipeline Transportation of Crude Oil","4861","48",5,4,1,5],
+["Pipeline Transportation of Natural Gas","4862","48",5,4,1,6],
+["Other Pipeline Transportation","4869","48",5,4,1,5],
+["Scenic and Sightseeing Transportation, Land","4871","48",5,4,1,5],
+["Scenic and Sightseeing Transportation, Water","4872","48",5,4,1,6],
+["Scenic and Sightseeing Transportation, Other","4879","48",5,4,1,5],
+["Support Activities for Air Transportation","4881","48",5,4,1,7],
+["Support Activities for Rail Transportation","4882","48",0,4,1,6],
+["Support Activities for Water Transportation","4883","48",5,4,1,6],
+["Support Activities for Road Transportation","4884","48",5,4,1,8],
+["Freight Transportation Arrangement","4885","48",5,4,1,8],
+["Other Support Activities for Transportation","4889","48",5,4,1,7],
+["Postal Service","4911","49",1,4,1,6],
+["Couriers and Express Delivery Services","4921","49",4,4,5,8],
+["Local Messengers and Local Delivery","4922","49",4,4,5,7],
+["Warehousing and Storage","4931","49",10,4,8,8],
+["Motion Picture and Video Industries","5121","51",8,5,7,9],
+["Sound Recording Industries","5122","51",4,5,9,7],
+["Newspaper, Periodical, Book, and Directory Publishers","5131","51",7,5,6,8],
+["Software Publishers","5132","51",10,5,6,9],
+["Radio and Television Broadcasting Stations","5161","51",4,5,5,7],
+["Media Streaming Distribution Services, Social Networks, and Other Media Networks and Content Providers","5162","51",7,5,8,8],
+["Wired and Wireless Telecommunications (except Satellite)","5171","51",6,5,7,8],
+["Satellite Telecommunications","5174","51",6,5,7,6],
+["All Other Telecommunications","5178","51",6,5,7,7],
+["Computing Infrastructure Providers, Data Processing, Web Hosting, and Related Services","5182","51",5,5,7,9],
+["Web Search Portals, Libraries, Archives, and Other Information Services","5192","51",6,5,1,8],
+["Monetary Authorities-Central Bank","5211","52",8,5,3,5],
+["Depository Credit Intermediation","5221","52",8,5,2,10],
+["Nondepository Credit Intermediation","5222","52",8,5,2,9],
+["Activities Related to Credit Intermediation","5223","52",8,5,2,9],
+["Securities and Commodity Contracts Intermediation and Brokerage","5231","52",8,5,1,9],
+["Securities and Commodity Exchanges","5232","52",9,5,2,5],
+["Other Financial Investment Activities","5239","52",9,5,4,10],
+["Insurance Carriers","5241","52",4,5,1,9],
+["Agencies, Brokerages, and Other Insurance Related Activities","5242","52",4,5,3,10],
+["Insurance and Employee Benefit Funds","5251","52",4,5,3,6],
+["Other Investment Pools and Funds","5259","52",9,5,6,7],
+["Lessors of Real Estate","5311","53",7,5,2,10],
+["Offices of Real Estate Agents and Brokers","5312","53",7,5,2,10],
+["Activities Related to Real Estate","5313","53",7,5,2,10],
+["Automotive Equipment Rental and Leasing","5321","53",3,5,1,8],
+["Consumer Goods Rental","5322","53",10,5,4,8],
+["General Rental Centers","5323","53",9,5,4,7],
+["Commercial and Industrial Machinery and Equipment Rental and Leasing","5324","53",4,5,9,8],
+["Lessors of Nonfinancial Intangible Assets (except Copyrighted Works)","5331","53",8,5,3,7],
+["Legal Services","5411","54",9,5,0,10],
+["Accounting, Tax Preparation, Bookkeeping, and Payroll Services","5412","54",7,5,1,10],
+["Architectural, Engineering, and Related Services","5413","54",8,5,4,10],
+["Specialized Design Services","5414","54",9,5,4,9],
+["Computer Systems Design and Related Services","5415","54",10,5,8,10],
+["Management, Scientific, and Technical Consulting Services","5416","54",10,5,5,10],
+["Scientific Research and Development Services","5417","54",10,5,6,9],
+["Advertising, Public Relations, and Related Services","5418","54",8,5,3,9],
+["Other Professional, Scientific, and Technical Services","5419","54",10,5,5,10],
+["Management of Companies and Enterprises","5511","55",8,6,7,0],
+["Office Administrative Services","5611","56",9,4,1,9],
+["Facilities Support Services","5612","56",9,4,4,7],
+["Employment Services","5613","56",9,4,3,10],
+["Business Support Services","5614","56",10,4,4,9],
+["Travel Arrangement and Reservation Services","5615","56",5,4,3,8],
+["Investigation and Security Services","5616","56",2,4,2,9],
+["Services to Buildings and Dwellings","5617","56",9,4,3,10],
+["Other Support Services","5619","56",9,4,4,9],
+["Waste Collection","5621","56",9,4,3,8],
+["Waste Treatment and Disposal","5622","56",9,4,3,7],
+["Remediation and Other Waste Management Services","5629","56",8,4,7,8],
+["Elementary and Secondary Schools","6111","61",9,5,2,8],
+["Junior Colleges","6112","61",9,5,3,6],
+["Colleges, Universities, and Professional Schools","6113","61",9,5,3,8],
+["Business Schools and Computer and Management Training","6114","61",8,5,4,8],
+["Technical and Trade Schools","6115","61",9,5,4,8],
+["Other Schools and Instruction","6116","61",9,5,3,9],
+["Educational Support Services","6117","61",9,5,2,9],
+["Offices of Physicians","6211","62",3,5,7,10],
+["Offices of Dentists","6212","62",5,5,7,10],
+["Offices of Other Health Practitioners","6213","62",3,5,3,10],
+["Outpatient Care Centers","6214","62",7,5,3,9],
+["Medical and Diagnostic Laboratories","6215","62",9,5,5,8],
+["Home Health Care Services","6216","62",5,5,8,9],
+["Other Ambulatory Health Care Services","6219","62",7,5,3,8],
+["General Medical and Surgical Hospitals","6221","62",9,5,4,8],
+["Psychiatric and Substance Abuse Hospitals","6222","62",7,5,10,6],
+["Specialty (except Psychiatric and Substance Abuse) Hospitals","6223","62",7,5,10,6],
+["Nursing Care Facilities (Skilled Nursing Facilities)","6231","62",7,5,4,8],
+["Residential Intellectual and Developmental Disability, Mental Health, and Substance Abuse Facilities","6232","62",8,5,9,9],
+["Continuing Care Retirement Communities and Assisted Living Facilities for the Elderly","6233","62",6,5,4,8],
+["Other Residential Care Facilities","6239","62",7,5,3,7],
+["Individual and Family Services","6241","62",9,5,8,10],
+["Community Food and Housing, and Emergency and Other Relief Services","6242","62",3,5,9,8],
+["Vocational Rehabilitation Services","6243","62",3,5,4,7],
+["Child Care Services","6244","62",7,5,4,9],
+["Performing Arts Companies","7111","71",7,4,4,8],
+["Spectator Sports","7112","71",1,4,6,7],
+["Promoters of Performing Arts, Sports, and Similar Events","7113","71",4,4,6,8],
+["Agents and Managers for Artists, Athletes, Entertainers, and Other Public Figures","7114","71",8,4,4,7],
+["Independent Artists, Writers, and Performers","7115","71",8,4,5,9],
+["Museums, Historical Sites, and Similar Institutions","7121","71",7,4,4,7],
+["Amusement Parks and Arcades","7131","71",3,4,1,7],
+["Gambling Industries","7132","71",2,4,7,7],
+["Other Amusement and Recreation Industries","7139","71",8,4,3,9],
+["Traveler Accommodation","7211","72",3,3,7,9],
+["RV (Recreational Vehicle) Parks and Recreational Camps","7212","72",2,3,5,7],
+["Rooming and Boarding Houses, Dormitories, and Workers' Camps","7213","72",4,3,9,6],
+["Special Food Services","7223","72",3,3,7,9],
+["Drinking Places (Alcoholic Beverages)","7224","72",3,3,7,9],
+["Restaurants and Other Eating Places","7225","72",3,3,7,10],
+["Automotive Repair and Maintenance","8111","81",1,4,10,10],
+["Electronic and Precision Equipment Repair and Maintenance","8112","81",0,4,5,8],
+["Commercial and Industrial Machinery and Equipment (except Automotive and Electronic) Repair and Maintenance","8113","81",0,4,6,9],
+["Personal and Household Goods Repair and Maintenance","8114","81",1,4,10,8],
+["Personal Care Services","8121","81",7,4,3,10],
+["Death Care Services","8122","81",7,4,3,8],
+["Drycleaning and Laundry Services","8123","81",8,4,7,8],
+["Other Personal Services","8129","81",9,4,5,9],
+["Religious Organizations","8131","81",7,4,7,8],
+["Grantmaking and Giving Services","8132","81",8,4,7,8],
+["Social Advocacy Organizations","8133","81",10,4,5,9],
+["Civic and Social Organizations","8134","81",10,4,5,8],
+["Business, Professional, Labor, Political, and Similar Organizations","8139","81",10,4,7,9],
+["Private Households","8141","81",1,4,6,10],
+["Executive, Legislative, and Other General Government Support","9211","92",10,0,1,0],
+["Justice, Public Order, and Safety Activities","9221","92",7,0,3,0],
+["Administration of Human Resource Programs","9231","92",7,0,4,0],
+["Administration of Environmental Quality Programs","9241","92",8,0,4,0],
+["Administration of Housing Programs, Urban Planning, and Community Development","9251","92",6,0,2,0],
+["Administration of Economic Programs","9261","92",5,0,1,0],
+["Space Research and Technology","9271","92",9,0,5,0],
+["National Security and International Affairs","9281","92",2,0,2,0]
+];
+
+const sectorNames = {
+"11":"Agriculture, Forestry, Fishing","21":"Mining, Oil and Gas","22":"Utilities","23":"Construction",
+"31":"Manufacturing — Food/Beverage/Textile","32":"Manufacturing — Wood/Paper/Chemical/Plastic","33":"Manufacturing — Metal/Machinery/Electronics/Transport",
+"42":"Wholesale Trade","44":"Retail Trade","45":"Retail Trade (cont.)",
+"48":"Transportation","49":"Couriers and Warehousing",
+"51":"Information","52":"Finance and Insurance","53":"Real Estate",
+"54":"Professional Services","55":"Management of Companies","56":"Administrative Support",
+"61":"Educational Services","62":"Health Care",
+"71":"Arts, Entertainment, Recreation","72":"Accommodation and Food","81":"Other Services","92":"Public Administration"
+};
+
+// APQC PCF Level 1 — 13 process categories
+const workflowOrder = [
+"1. Vision & Strategy","2. Product/Service Dev","3. Market & Sell","4. Deliver Physical Products",
+"5. Deliver Services","6. Customer Service","7. Human Capital (HR)","8. Information Technology",
+"9. Financial Resources","10. Manage Assets","11. Risk & Compliance","12. External Relationships","13. Business Capabilities"
+];
+
+// Short labels for matrix headers (narrow columns)
+const workflowShort = {
+"1. Vision & Strategy":"Strategy","2. Product/Service Dev":"R&D","3. Market & Sell":"Mkt/Sell",
+"4. Deliver Physical Products":"Phys Del","5. Deliver Services":"Svc Del","6. Customer Service":"Cust Svc",
+"7. Human Capital (HR)":"HR","8. Information Technology":"IT","9. Financial Resources":"Finance",
+"10. Manage Assets":"Assets","11. Risk & Compliance":"Risk","12. External Relationships":"Ext Rel",
+"13. Business Capabilities":"Bus Caps"
+};
+
+// vMod = AI replaceability factor, aMod = adoption velocity
+// Based on Karpathy/Anthropic Economic Index AI exposure per APQC process category
+const workflowModifiers = {
+"1. Vision & Strategy":{vMod:0.25,aMod:0.30},
+"2. Product/Service Dev":{vMod:0.55,aMod:0.60},
+"3. Market & Sell":{vMod:0.80,aMod:0.85},
+"4. Deliver Physical Products":{vMod:0.25,aMod:0.35},
+"5. Deliver Services":{vMod:0.55,aMod:0.65},
+"6. Customer Service":{vMod:0.95,aMod:1.00},
+"7. Human Capital (HR)":{vMod:0.80,aMod:0.85},
+"8. Information Technology":{vMod:0.75,aMod:0.90},
+"9. Financial Resources":{vMod:1.00,aMod:1.00},
+"10. Manage Assets":{vMod:0.35,aMod:0.40},
+"11. Risk & Compliance":{vMod:0.65,aMod:0.65},
+"12. External Relationships":{vMod:0.30,aMod:0.25},
+"13. Business Capabilities":{vMod:0.50,aMod:0.55}
+};
+
+// Applicability — categories that DON'T apply to certain sectors (filter out)
+const categoryNotApplicableSectors = {
+"2. Product/Service Dev": new Set(["21","42","44","45","92"]),
+"3. Market & Sell": new Set(["92"]),
+"4. Deliver Physical Products": new Set(["52","53","54","55","56","61","71","72","81","92"]),
+"5. Deliver Services": new Set(["31","32","33"]),
+"6. Customer Service": new Set(["92"])
+};
+// Specific 4-digit NAICS that exclude particular categories
+const naicsExcludeCategory = {}; // Removed for unbiased run
+
+const overrides = {}; // All overrides removed for unbiased run
+
+function isCellApplicable(naics, sector, workflow) {
+if (categoryNotApplicableSectors[workflow] && categoryNotApplicableSectors[workflow].has(sector)) return false;
+if (naicsExcludeCategory[naics] && naicsExcludeCategory[naics].has(workflow)) return false;
+return true;
+}
+
+function buildCells(){
+const out=[];
+subProfiles.forEach(p=>{
+  const[name,naics,sector,vBase,c,aBase,b]=p;
+  workflowOrder.forEach(wf=>{
+    if(!isCellApplicable(naics,sector,wf))return;
+    const mod=workflowModifiers[wf];
+    let v=Math.max(1,Math.round(vBase*mod.vMod));
+    let a=Math.max(1,Math.round(aBase*mod.aMod));
+    let note="";
+    const ovKey=naics+"|"+wf;
+    if(overrides[ovKey]){
+      if(overrides[ovKey].v!==undefined)v=overrides[ovKey].v;
+      if(overrides[ovKey].a!==undefined)a=overrides[ovKey].a;
+      note=overrides[ovKey].note||"";
+    }
+    out.push({subsector:name,naics,sector,workflow:wf,V:v,C:c,A:a,B:b,S:Math.round(v*c*a*b),note});
+  });
+});
+return out;
+}
+
+function buildVerticals(cells){
+const groups={};
+cells.forEach(c=>{
+  if(!groups[c.subsector])groups[c.subsector]={name:c.subsector,naics:c.naics,sector:c.sector,cells:[]};
+  groups[c.subsector].cells.push(c);
+});
+Object.values(groups).forEach(g=>{
+  const cs=g.cells;
+  g.sumS=cs.reduce((a,c)=>a+c.S,0);
+  g.maxS=Math.max(...cs.map(c=>c.S));
+  g.numHellYes=cs.filter(c=>c.S>=3000).length;
+  g.numStrong=cs.filter(c=>c.S>=1000&&c.S<3000).length;
+  g.numCond=cs.filter(c=>c.S>=300&&c.S<1000).length;
+  g.numKill=cs.filter(c=>c.S<50).length;
+  g.avgV=cs.reduce((a,c)=>a+c.V,0)/cs.length;
+  g.avgC=cs.reduce((a,c)=>a+c.C,0)/cs.length;
+  g.avgA=cs.reduce((a,c)=>a+c.A,0)/cs.length;
+  g.avgB=cs.reduce((a,c)=>a+c.B,0)/cs.length;
+});
+return groups;
+}
+
+// Thresholds derived from geometric-mean of V×C×A×B (see methodology)
+// Hell-Yes cell = geom mean >= 7 (all blocks "good") = 7^4 = 2401
+// Strong cell = geom mean >= 5 (all blocks "average") = 5^4 = 625
+// Conditional cell = geom mean >= 3 (all blocks "weak") = 3^4 = 81 (round to 100)
+// Pass cell = geom mean >= 1.5 = 5 (round to 20)
+// KILL = below 20
+function verticalVerdict(g){
+if(g.numHellYes>=2||(g.numHellYes>=1&&g.sumS>=10000))return{label:'Hell-Yes',color:'#0d652d',emoji:'💚'};
+if(g.maxS>=2400||g.sumS>=6500)return{label:'Strong',color:'#34d058',emoji:'🟢'};
+if(g.sumS>=2400)return{label:'Conditional',color:'#f9c84a',emoji:'🟡'};
+if(g.sumS>=625)return{label:'Pass',color:'#f85149',emoji:'🔴'};
+return{label:'KILL',color:'#3a3a3a',emoji:'⚫'};
+}
+
+function subLayerVerdict(avg){
+if(avg>=7)return{label:'Strong',color:'#0d652d',emoji:'💚'};
+if(avg>=5.5)return{label:'OK',color:'#34d058',emoji:'🟢'};
+if(avg>=4)return{label:'Weak',color:'#f9c84a',emoji:'🟡'};
+if(avg>=2.5)return{label:'Poor',color:'#f85149',emoji:'🔴'};
+return{label:'Bad',color:'#3a3a3a',emoji:'⚫'};
+}
+
+function colorForCell(cell,layer){
+if(layer==='S'){const s=cell.S;
+  if(s>=2400)return'#0d652d';  // Hell-Yes: geom mean >= 7
+  if(s>=625)return'#34d058';   // Strong: geom mean >= 5
+  if(s>=100)return'#f9c84a';   // Conditional: geom mean >= 3
+  if(s>=20)return'#f85149';    // Pass: geom mean >= 1.5
+  return'#3a3a3a';             // KILL
+}
+const v=cell[layer];if(v>=8)return'#0d652d';if(v>=6)return'#34d058';if(v>=4)return'#f9c84a';if(v>=2)return'#f85149';return'#3a3a3a';
+}
+function textColorFor(bg){if(bg==='#f9c84a'||bg==='#34d058')return'#0a0a0a';return'#fff';}
+function cellDisplay(cell,layer){if(layer==='S')return cell.S.toLocaleString();return cell[layer];}
+
+let currentLayer='S';
+let currentFilter='all';
+const cells=buildCells();
+const verticals=buildVerticals(cells);
+
+function filterVerticals(){
+const all=Object.values(verticals);
+if(currentFilter==='all')return all;
+if(currentFilter==='green')return all.filter(g=>{const v=verticalVerdict(g).label;return v==='Hell-Yes'||v==='Strong'||v==='Conditional';});
+if(currentFilter==='top50')return[...all].sort((a,b)=>b.sumS-a.sumS).slice(0,50);
+return all;
+}
+
+function renderStats(){
+const allVerticals=Object.values(verticals);
+const totalSubs=allVerticals.length;
+const hellyesV=allVerticals.filter(g=>verticalVerdict(g).label==='Hell-Yes').length;
+const strongV=allVerticals.filter(g=>verticalVerdict(g).label==='Strong').length;
+const condV=allVerticals.filter(g=>verticalVerdict(g).label==='Conditional').length;
+const passKillV=allVerticals.filter(g=>['KILL','Pass'].includes(verticalVerdict(g).label)).length;
+const sorted=[...allVerticals].sort((a,b)=>b.sumS-a.sumS);
+const top=sorted[0];
+document.getElementById('stats-bar').innerHTML=`
+<div class="stat-item"><div class="stat-label">Sub-sectors</div><div class="stat-value">${totalSubs}</div><div class="stat-delta">NAICS 4-digit</div></div>
+<div class="stat-item"><div class="stat-label">Cells total</div><div class="stat-value">${cells.length}</div><div class="stat-delta">NAICS × APQC</div></div>
+<div class="stat-item"><div class="stat-label">Hell-Yes</div><div class="stat-value green">${hellyesV}</div><div class="stat-delta">verticals</div></div>
+<div class="stat-item"><div class="stat-label">Strong</div><div class="stat-value green">${strongV}</div><div class="stat-delta">verticals</div></div>
+<div class="stat-item"><div class="stat-label">Conditional</div><div class="stat-value yellow">${condV}</div><div class="stat-delta">verticals</div></div>
+<div class="stat-item"><div class="stat-label">Pass / KILL</div><div class="stat-value red">${passKillV}</div><div class="stat-delta">deprioritize</div></div>
+<div class="stat-item"><div class="stat-label">Top sub-sector</div><div class="stat-value small">${top.name.slice(0,22)}</div><div class="stat-delta">Σ S = ${top.sumS.toLocaleString()}</div></div>`;
+}
+
+function renderCards(layer){
+const container=document.getElementById('cards-container');
+const filtered=filterVerticals();
+const groupedBySector={};
+filtered.forEach(g=>{if(!groupedBySector[g.sector])groupedBySector[g.sector]=[];groupedBySector[g.sector].push(g);});
+const sectorOrder=Object.keys(groupedBySector).sort((a,b)=>{
+  const sa=groupedBySector[a].reduce((x,v)=>x+v.sumS,0);
+  const sb=groupedBySector[b].reduce((x,v)=>x+v.sumS,0);
+  return sb-sa;
+});
+let html='';
+sectorOrder.forEach(sectorCode=>{
+  const subs=groupedBySector[sectorCode].sort((a,b)=>b.sumS-a.sumS);
+  const sectorTotal=subs.reduce((x,v)=>x+v.sumS,0);
+  html+=`<div class="sector-group" data-sector="${sectorCode}">
+    <div class="sector-group-header" onclick="this.parentElement.classList.toggle('collapsed')">
+      <span class="collapse-icon">▼</span>
+      <span class="sector-code">${sectorCode}</span>
+      <span class="sector-name">${sectorNames[sectorCode]||sectorCode}</span>
+      <span class="sector-meta">${subs.length} subs · Σ S = ${sectorTotal.toLocaleString()}</span>
+    </div>
+    <div class="cards-grid">`;
+  subs.forEach(g=>{
+    let verdict;
+    if(layer==='S')verdict=verticalVerdict(g);else verdict=subLayerVerdict(g['avg'+layer]);
+    const bg=`linear-gradient(135deg, ${verdict.color} 0%, ${verdict.color}bb 100%)`;
+    const dots=g.cells.map(c=>`<div class="dot" style="background:${colorForCell(c,layer)}" title="${c.workflow}: ${cellDisplay(c,layer)}"></div>`).join('');
+    let topStat,midStat;
+    if(layer==='S'){topStat={k:'Σ S',v:g.sumS.toLocaleString()};midStat={k:'max',v:g.maxS.toLocaleString()};}
+    else{topStat={k:'avg '+layer,v:g['avg'+layer].toFixed(1)};midStat={k:'cells',v:g.cells.length};}
+    html+=`<div class="sub-card" style="background:${bg};border-color:${verdict.color}">
+      <div class="card-verdict" style="background:rgba(0,0,0,0.4);color:white;">${verdict.emoji} ${verdict.label}</div>
+      <div class="card-name">${g.name}</div>
+      <div class="card-naics">NAICS ${g.naics}</div>
+      <div class="card-stats">
+        <div class="stat-mini"><span class="k">${topStat.k}</span><span class="v">${topStat.v}</span></div>
+        <div class="stat-mini"><span class="k">${midStat.k}</span><span class="v">${midStat.v}</span></div>
+        <div class="stat-mini"><span class="k">HY</span><span class="v">${g.numHellYes}</span></div>
+        <div class="stat-mini"><span class="k">Str</span><span class="v">${g.numStrong}</span></div>
+      </div>
+      <div class="card-cell-dots">${dots}</div>
+    </div>`;
+  });
+  html+=`</div></div>`;
+});
+container.innerHTML=html;
+}
+
+function renderMatrix(layer){
+const tbl=document.getElementById('matrix-table');
+const map={};
+cells.forEach(c=>{if(!map[c.subsector])map[c.subsector]={};map[c.subsector][c.workflow]=c;});
+const filtered=filterVerticals();
+const sortedSubs=filtered.sort((a,b)=>b.sumS-a.sumS);
+let html='<thead><tr><th class="col-header" style="text-align:left;padding-left:14px;min-width:240px;">Sub-sector ↓ · APQC →</th>';
+workflowOrder.forEach(wf=>{html+=`<th class="col-header" title="${wf}">${workflowShort[wf]}<small>${wf.split('. ')[0]}</small></th>`;});
+html+='<th class="col-header" style="min-width:60px;">Σ S</th></tr></thead><tbody>';
+sortedSubs.forEach(v=>{
+  const vv=verticalVerdict(v);
+  html+=`<tr><th class="row-label" style="border-left:4px solid ${vv.color}">
+    <div style="font-size:11px;font-weight:700">${v.name}</div>
+    <div style="font-size:9px;color:#777;font-weight:400">NAICS ${v.naics} · ${vv.emoji} ${vv.label}</div></th>`;
+  workflowOrder.forEach(wf=>{
+    const c=map[v.name]&&map[v.name][wf];
+    if(!c){html+=`<td class="matrix-cell-empty">—</td>`;}
+    else{
+      const bg=colorForCell(c,layer),fg=textColorFor(bg),val=cellDisplay(c,layer);
+      const warn=c.note?'<span class="warn">⚠</span>':'';
+      html+=`<td class="matrix-cell" style="background:${bg};color:${fg}"
+        data-sub="${c.subsector}" data-naics="${c.naics}" data-wf="${c.workflow}"
+        data-v="${c.V}" data-c="${c.C}" data-a="${c.A}" data-b="${c.B}" data-s="${c.S}"
+        data-note="${c.note||''}">${val}${warn}</td>`;
+    }
+  });
+  html+=`<td class="matrix-cell" style="background:${vv.color};color:#fff;font-weight:700">${v.sumS.toLocaleString()}</td></tr>`;
+});
+html+='</tbody>';
+tbl.innerHTML=html;
+tbl.querySelectorAll('.matrix-cell').forEach(td=>{
+  td.addEventListener('mouseenter',e=>showTooltip(e,td.dataset));
+  td.addEventListener('mousemove',moveTooltip);
+  td.addEventListener('mouseleave',hideTooltip);
+});
+}
+
+const tooltipEl=document.getElementById('tooltip');
+function showTooltip(event,d){
+if(!d.sub)return;
+const V=+d.v,C=+d.c,A=+d.a,B=+d.b,S=+d.s;
+let verdict;
+if(S>=2400)verdict={label:'Hell-Yes',color:'#0d652d'};
+else if(S>=625)verdict={label:'Strong',color:'#34d058'};
+else if(S>=100)verdict={label:'Conditional',color:'#f9c84a'};
+else if(S>=20)verdict={label:'Pass',color:'#f85149'};
+else verdict={label:'KILL',color:'#3a3a3a'};
+const barW=val=>Math.round(val*14);
+tooltipEl.innerHTML=`
+<div class="t-title">${d.sub}</div>
+<div class="t-subtitle">NAICS ${d.naics} · APQC ${d.wf}</div>
+<div class="t-rows">
+  <div class="t-row"><span class="k">V (Value)</span><span class="v">${V} <span class="t-bar" style="width:${barW(V)}px;background:#34d058"></span></span></div>
+  <div class="t-row"><span class="k">C (Capture)</span><span class="v">${C} <span class="t-bar" style="width:${barW(C)}px;background:#4ea0ff"></span></span></div>
+  <div class="t-row"><span class="k">A (Speed)</span><span class="v">${A} <span class="t-bar" style="width:${barW(A)}px;background:#f9c84a"></span></span></div>
+  <div class="t-row"><span class="k">B (Buyability)</span><span class="v">${B} <span class="t-bar" style="width:${barW(B)}px;background:#b768f0"></span></span></div>
+</div>
+<div class="t-score">
+  <div class="t-score-label">S = V × C × A × B</div>
+  <div class="t-score-value" style="color:${verdict.color}">${S.toLocaleString()}</div>
+  <div class="verdict" style="background:${verdict.color};color:#fff">${verdict.label}</div>
+</div>
+${d.note?`<div class="t-note">⚠ ${d.note}</div>`:''}`;
+tooltipEl.style.opacity=1;moveTooltip(event);
+}
+function moveTooltip(event){
+const rect=tooltipEl.getBoundingClientRect();
+const w=rect.width||280,h=rect.height||260;
+let x=event.pageX+14,y=event.pageY+14;
+if(x+w>window.innerWidth-20)x=event.pageX-w-14;
+if(y+h>window.scrollY+window.innerHeight-20)y=event.pageY-h-14;
+tooltipEl.style.left=x+'px';tooltipEl.style.top=y+'px';
+}
+function hideTooltip(){tooltipEl.style.opacity=0;}
+
+function render(layer){currentLayer=layer;renderStats();renderCards(layer);renderMatrix(layer);}
+
+document.querySelectorAll('.layer-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.layer-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');render(btn.dataset.layer);
+}));
+document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');currentFilter=btn.dataset.filter;render(currentLayer);
+}));
+document.querySelectorAll('.nav-tab').forEach(tab=>tab.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  tab.classList.add('active');document.getElementById(tab.dataset.tab+'-view').classList.add('active');
+}));
+render('S');
+</script>
+</body>
+</html>
